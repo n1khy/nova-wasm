@@ -1,6 +1,0 @@
-services:
-  nova-wasm:
-    build: .
-    container_name: nova-wasm-dev
-    volumes:
-      - .:/app

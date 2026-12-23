@@ -4,7 +4,7 @@ version = "0.2.0"
 edition = "2024"
 license = "Apache-2.0"
 authors = ["Lunar Paradox", "n1khy"]
-description = "High-performance WebAssembly binary format decoder, AST validator & execution runtime in pure Rust."
+description = "Lightweight WebAssembly stack-based virtual machine and runtime primitives in pure Rust."
 repository = "https://github.com/n1khy/nova-wasm"
 readme = "README.md"
 

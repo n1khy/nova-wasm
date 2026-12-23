@@ -197,15 +197,19 @@ impl VirtualMachine {
                     self.stack.push(Value::I32(if a >= b { 1 } else { 0 }))?;
                 }
                 Instruction::I32Load { offset } => {
-                    let addr = self.stack.pop()?.as_i32()? as usize;
-                    let effective = addr + (*offset as usize);
+                    let addr = self.stack.pop()?.as_i32()? as u32 as usize;
+                    let effective = addr
+                        .checked_add(*offset as usize)
+                        .ok_or(Trap::OutOfBoundsMemoryAccess)?;
                     let val = self.memory.read_i32(effective)?;
                     self.stack.push(Value::I32(val))?;
                 }
                 Instruction::I32Store { offset } => {
                     let val = self.stack.pop()?.as_i32()?;
-                    let addr = self.stack.pop()?.as_i32()? as usize;
-                    let effective = addr + (*offset as usize);
+                    let addr = self.stack.pop()?.as_i32()? as u32 as usize;
+                    let effective = addr
+                        .checked_add(*offset as usize)
+                        .ok_or(Trap::OutOfBoundsMemoryAccess)?;
                     self.memory.write_i32(effective, val)?;
                 }
                 Instruction::Br(target) => {

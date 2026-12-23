@@ -27,12 +27,17 @@ impl LinearMemory {
 
     pub fn grow(&mut self, additional_pages: usize) -> i32 {
         let current_pages = self.pages();
-        let new_pages = current_pages + additional_pages;
+        let Some(new_pages) = current_pages.checked_add(additional_pages) else {
+            return -1;
+        };
         if new_pages > self.max_pages {
             return -1;
         }
+        let Some(new_len) = new_pages.checked_mul(PAGE_SIZE) else {
+            return -1;
+        };
 
-        self.bytes.resize(new_pages * PAGE_SIZE, 0);
+        self.bytes.resize(new_len, 0);
         current_pages as i32
     }
 
@@ -49,50 +54,57 @@ impl LinearMemory {
     }
 
     pub fn read_i32(&self, offset: usize) -> Result<i32, Trap> {
-        if offset + 4 > self.bytes.len() {
+        let end = offset.checked_add(4).ok_or(Trap::OutOfBoundsMemoryAccess)?;
+        if end > self.bytes.len() {
             return Err(Trap::OutOfBoundsMemoryAccess);
         }
-        let slice = &self.bytes[offset..offset + 4];
+        let slice = &self.bytes[offset..end];
         Ok(i32::from_le_bytes(slice.try_into().unwrap()))
     }
 
     pub fn write_i32(&mut self, offset: usize, val: i32) -> Result<(), Trap> {
-        if offset + 4 > self.bytes.len() {
+        let end = offset.checked_add(4).ok_or(Trap::OutOfBoundsMemoryAccess)?;
+        if end > self.bytes.len() {
             return Err(Trap::OutOfBoundsMemoryAccess);
         }
-        self.bytes[offset..offset + 4].copy_from_slice(&val.to_le_bytes());
+        self.bytes[offset..end].copy_from_slice(&val.to_le_bytes());
         Ok(())
     }
 
     pub fn read_i64(&self, offset: usize) -> Result<i64, Trap> {
-        if offset + 8 > self.bytes.len() {
+        let end = offset.checked_add(8).ok_or(Trap::OutOfBoundsMemoryAccess)?;
+        if end > self.bytes.len() {
             return Err(Trap::OutOfBoundsMemoryAccess);
         }
-        let slice = &self.bytes[offset..offset + 8];
+        let slice = &self.bytes[offset..end];
         Ok(i64::from_le_bytes(slice.try_into().unwrap()))
     }
 
     pub fn write_i64(&mut self, offset: usize, val: i64) -> Result<(), Trap> {
-        if offset + 8 > self.bytes.len() {
+        let end = offset.checked_add(8).ok_or(Trap::OutOfBoundsMemoryAccess)?;
+        if end > self.bytes.len() {
             return Err(Trap::OutOfBoundsMemoryAccess);
         }
-        self.bytes[offset..offset + 8].copy_from_slice(&val.to_le_bytes());
+        self.bytes[offset..end].copy_from_slice(&val.to_le_bytes());
         Ok(())
     }
 
     pub fn memory_fill(&mut self, dest: usize, val: u8, count: usize) -> Result<(), Trap> {
-        if dest + count > self.bytes.len() {
+        let end = dest.checked_add(count).ok_or(Trap::OutOfBoundsMemoryAccess)?;
+        if end > self.bytes.len() {
             return Err(Trap::OutOfBoundsMemoryAccess);
         }
-        self.bytes[dest..dest + count].fill(val);
+        self.bytes[dest..end].fill(val);
         Ok(())
     }
 
     pub fn memory_copy(&mut self, dest: usize, src: usize, count: usize) -> Result<(), Trap> {
-        if dest + count > self.bytes.len() || src + count > self.bytes.len() {
+        let dest_end = dest.checked_add(count).ok_or(Trap::OutOfBoundsMemoryAccess)?;
+        let src_end = src.checked_add(count).ok_or(Trap::OutOfBoundsMemoryAccess)?;
+        if dest_end > self.bytes.len() || src_end > self.bytes.len() {
             return Err(Trap::OutOfBoundsMemoryAccess);
         }
-        self.bytes.copy_within(src..src + count, dest);
+        self.bytes.copy_within(src..src_end, dest);
         Ok(())
     }
 }

@@ -1,4 +1,4 @@
-//! Nova-WASM: Zero-copy, high-throughput WebAssembly binary format decoder, AST validator & execution runtime.
+//! Nova-WASM: Lightweight WebAssembly stack-based virtual machine and runtime primitives in pure Rust.
 
 pub const WASM_MAGIC: [u8; 4] = [0x00, 0x61, 0x73, 0x6d]; // \0asm
 pub const WASM_VERSION: [u8; 4] = [0x01, 0x00, 0x00, 0x00];
